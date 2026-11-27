@@ -1,0 +1,16 @@
+# Render.com – bezplatný hosting (Blueprint). Viz HOSTING.md
+services:
+  - type: web
+    name: tuktuk
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Pro trvalé ukládání účtů vlož hodnoty z Upstash (zdarma) v nastavení služby:
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

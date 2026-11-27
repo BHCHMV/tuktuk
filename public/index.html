@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ŤukŤuk – psaní česky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=JetBrains+Mono:wght@500&display=swap&subset=latin-ext" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- PŘIHLÁŠENÍ -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-box">
+      <div class="logo big">Ťuk<span>Ťuk</span></div>
+      <p class="muted">Česká psací hra · hry · zápasy · svět</p>
+      <div class="segs login-tabs">
+        <button class="seg login-tab on" data-m="login" onclick="App.setLoginMode('login')">Přihlášení</button>
+        <button class="seg login-tab" data-m="register" onclick="App.setLoginMode('register')">Registrace</button>
+      </div>
+      <input id="login-user" maxlength="16" placeholder="Jméno" autocomplete="username">
+      <input id="login-pass" type="password" maxlength="64" placeholder="Heslo" autocomplete="current-password">
+      <div id="login-err" class="warn"></div>
+      <button id="login-btn" class="btn primary" onclick="Auth.submit(App.loginMode)">Přihlásit se</button>
+      <div id="login-hint" class="muted small"></div>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="logo" data-go="home">Ťuk<span>Ťuk</span></div>
+    <nav>
+      <button data-go="home">🏠 Domů</button>
+      <button data-go="practice">⌨️ Trénink</button>
+      <button data-go="games">🎮 Hry</button>
+      <button data-go="world">🌍 Svět</button>
+      <button data-go="versus">⚔️ Zápasy</button>
+      <button data-go="shop">🎁 Bedny</button>
+      <button data-go="wardrobe">🧢 Postava</button>
+      <button data-go="leaderboard">🏆 Žebříčky</button>
+      <button data-go="admin" id="nav-admin" class="hidden nav-admin">🛡️ Admin</button>
+    </nav>
+    <div class="hud">
+      <span class="pill name-pill" onclick="PlayerProfile.open(Profile.d.name)" title="Můj profil">👤 <b id="hud-name"></b></span>
+      <span class="pill lvl">Úr. <b id="hud-level">1</b></span>
+      <span class="pill" title="XP (žebříček)">⭐ <b id="hud-score">0</b></span>
+      <span class="pill coin" title="Mince na bedny">🪙 <b id="hud-coins">0</b></span>
+      <button class="pill icon-btn" id="mute-btn" onclick="Games.toggleMute()" title="Zvuk">🔊</button>
+      <span id="hud-net" class="net-dot off"></span>
+      <button class="pill icon-btn logout-btn" onclick="Auth.confirmLogout()" title="Odhlásit se">🚪 Odhlásit</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DOMŮ -->
+    <section id="scr-home" class="screen hidden">
+      <div class="home-grid">
+        <div class="card profile-card">
+          <canvas id="home-avatar" width="220" height="220"></canvas>
+          <div>
+            <h1 id="home-name">Hráč</h1>
+            <div class="lvl-row"><span class="lvl-badge">Úroveň <b id="home-level">1</b></span></div>
+            <div class="xpbar"><div id="home-xp"></div></div>
+            <div class="muted" id="home-xp-t"></div>
+            <div class="mini-stats">
+              <div><b id="home-score">0</b><span>XP</span></div>
+              <div><b id="home-coins">0</b><span>mincí</span></div>
+              <div><b id="home-wins">0/0</b><span>výhry/zápasy</span></div>
+              <div><b id="home-stars">0</b><span>hvězd z tréninku</span></div>
+            </div>
+            <div class="row-btns left"><button class="btn small" onclick="PlayerProfile.open(Profile.d.name)">👤 Můj profil</button><button class="btn small ghost" onclick="Auth.confirmLogout()">🚪 Odhlásit</button></div>
+          </div>
+        </div>
+        <div class="tiles">
+          <button class="tile t1" data-go="practice"><span>⌨️</span><b>Trénink</b><em>Sekce, úrovně, hvězdy a XP</em></button>
+          <button class="tile t2" data-go="games"><span>🔫</span><b>Hry</b><em>6 her – ničíš věci psaním</em></button>
+          <button class="tile t3" data-go="world"><span>🌍</span><b>Svět</b><em>Až 50 hráčů, vyzvi na 1v1</em></button>
+          <button class="tile t4" data-go="versus"><span>⚔️</span><b>Zápasy</b><em>1v1 · 2v2 · 3v3</em></button>
+          <button class="tile t5" data-go="shop"><span>🎁</span><b>Bedny</b><em>Skiny, doplňky, zbraně</em></button>
+          <button class="tile t6" data-go="leaderboard"><span>🏆</span><b>Žebříčky</b><em>XP a každá hra zvlášť</em></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRÉNINK -->
+    <section id="scr-practice" class="screen hidden">
+      <div id="pr-menu">
+        <div class="pr-menu-head"><h2 class="title">⌨️ Trénink</h2><span class="pill" id="pr-total"></span></div>
+        <div class="card free-card">
+          <div><h3>🆓 Volný test</h3><span class="muted">Napiš co nejvíc za daný čas – XP podle výkonu.</span></div>
+          <div class="segs"><button class="seg on" data-free="freeMode" data-v="words" onclick="Practice.setFree('freeMode','words')">Slova</button><button class="seg" data-free="freeMode" data-v="letters" onclick="Practice.setFree('freeMode','letters')">Písmena</button></div>
+          <div class="segs"><button class="seg on" data-free="freeDur" data-v="30" onclick="Practice.setFree('freeDur',30)">30 s</button><button class="seg" data-free="freeDur" data-v="60" onclick="Practice.setFree('freeDur',60)">60 s</button></div>
+          <button class="btn primary" onclick="Practice.startFree()">Start</button>
+        </div>
+        <div id="pr-sections" class="sections"></div>
+      </div>
+      <div id="pr-run" class="card hidden">
+        <div class="toolbar"><button class="btn small" onclick="Practice.menu()">← Sekce</button><b id="pr-title"></b><button class="btn small" onclick="Practice.again()">↻ Znovu (Tab)</button></div>
+        <div class="pr-stats">
+          <div id="pr-time-box"><b id="pr-time">30</b><span>sekund</span></div>
+          <div><b id="pr-wpm">0</b><span id="pr-wpm-l">slov/min</span></div>
+          <div><b id="pr-acc">100%</b><span>přesnost</span></div>
+        </div>
+        <div class="progress"><div id="pr-prog"></div></div>
+        <div id="pr-area" class="type-area">
+          <div id="pr-text" class="type-text"></div>
+          <div class="hint">Začni psát. Špatné písmeno se nenapíše – jen zabliká červeně. Esc = restart.</div>
+        </div>
+      </div>
+      <div id="pr-result" class="card result hidden"></div>
+    </section>
+
+    <!-- HRY -->
+    <section id="scr-games" class="screen hidden">
+      <div id="games-menu">
+        <h2 class="title">🎮 Hry – zničit psaním!</h2>
+        <div id="games-list" class="games-list"></div>
+      </div>
+      <div id="games-play" class="hidden">
+        <div class="toolbar"><button class="btn small" onclick="Games.menu()">← Zpět na hry</button><b id="game-title"></b><span class="muted">Esc = pauza · Backspace = zrušit cíl</span></div>
+        <div class="canvas-wrap">
+          <canvas id="game-canvas"></canvas>
+          <div id="game-over" class="overlay hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SVĚT -->
+    <section id="scr-world" class="screen hidden">
+      <div class="toolbar"><b>🌍 Svět</b><span class="pill">Hráčů: <b id="world-count">0/50</b></span>
+        <span class="muted">Klikni na zem = jdi · WASD/šipky · klikni na hráče = profil / 1v1 · Enter = chat</span>
+        <span id="world-status" class="warn"></span></div>
+      <div class="world-layout">
+        <div id="world-wrap" class="world-wrap">
+          <canvas id="world-canvas"></canvas>
+          <div id="world-pop" class="world-pop hidden"></div>
+        </div>
+        <div class="world-side card">
+          <h4>💬 Chat světa</h4>
+          <div id="world-log" class="chat-log"></div>
+          <input id="world-chat-input" maxlength="80" placeholder="Napiš do světa… (Enter)">
+        </div>
+      </div>
+    </section>
+
+    <!-- ZÁPASY -->
+    <section id="scr-versus" class="screen hidden">
+      <h2 class="title">⚔️ Zápasy</h2>
+      <p class="center muted">Piš slova co nejrychleji – každé slovo ubere nepřátelskému krystalu tolik životů, kolik má písmen. Kdo první zničí krystal soupeře, vyhrává! Když se nenajde dost hráčů, po 15 s doplní hru boti.</p>
+      <div class="mm-grid">
+        <button class="mm-btn" data-mode="1v1" onclick="Matchmaking.join('1v1')"><b>1v1</b><span>Souboj jeden na jednoho</span><em>Výhra 120+ XP</em></button>
+        <button class="mm-btn" data-mode="2v2" onclick="Matchmaking.join('2v2')"><b>2v2</b><span>Dvojice proti dvojici</span><em>Výhra 240+ XP</em></button>
+        <button class="mm-btn" data-mode="3v3" onclick="Matchmaking.join('3v3')"><b>3v3</b><span>Týmová bitva</span><em>Výhra 360+ XP</em></button>
+      </div>
+      <div id="mm-status" class="mm-status hidden"></div>
+      <p class="center muted">Chceš vyzvat konkrétního hráče? Otevři <b>💬 Chat → Hráči online</b>, profil hráče, nebo jdi do <b>Světa</b>.</p>
+    </section>
+
+    <!-- ZÁPAS -->
+    <section id="scr-match" class="screen hidden">
+      <div class="match-top">
+        <div class="hpbox a"><span>Tvůj krystal</span><div class="hp"><div id="hp-a"></div></div><em id="hp-a-t"></em></div>
+        <div class="mode-badge" id="match-mode">1v1</div>
+        <div class="hpbox b"><span>Nepřátelský krystal</span><div class="hp"><div id="hp-b"></div></div><em id="hp-b-t"></em></div>
+      </div>
+      <div class="match-layout">
+        <div id="match-team-a" class="mteam card"></div>
+        <div class="match-center">
+          <div class="canvas-wrap"><canvas id="match-canvas"></canvas><div id="match-end" class="overlay hidden"></div></div>
+          <div id="match-words" class="match-words"></div>
+          <div class="match-typed-wrap muted">Špatné písmeno se nenapíše. Hotové slovo odešli <b>mezerníkem</b>.</div>
+        </div>
+        <div id="match-team-b" class="mteam card"></div>
+      </div>
+    </section>
+
+    <!-- BEDNY -->
+    <section id="scr-shop" class="screen hidden">
+      <h2 class="title">🎁 Bedny</h2>
+      <p class="center muted">Za mince z her a zápasů otevírej bedny. Duplikáty se ti částečně vrátí v mincích. Zbraně používáš ve hře Přestřelka.</p>
+      <div id="shop-cases" class="cases"></div>
+    </section>
+
+    <!-- POSTAVA -->
+    <section id="scr-wardrobe" class="screen hidden">
+      <div class="ward-layout">
+        <div class="card ward-left">
+          <canvas id="ward-preview" width="260" height="260"></canvas>
+          <h2 id="ward-name"></h2>
+          <button class="btn small" onclick="PlayerProfile.open(Profile.d.name)">👤 Zobrazit profil</button>
+        </div>
+        <div class="ward-right">
+          <div class="card"><h3>Postava</h3><div id="ward-chars" class="picks"></div></div>
+          <div class="card"><h3>Skiny</h3><div id="ward-skins" class="picks"></div></div>
+          <div class="card"><h3>Doplňky</h3><div id="ward-accs" class="picks"></div></div>
+          <div class="card"><h3>Zbraně <span class="muted small">(⚔ poškození · 💥 plošné · ➶ průstřel · ✦ kritický zásah)</span></h3><div id="ward-guns" class="picks"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ŽEBŘÍČKY -->
+    <section id="scr-leaderboard" class="screen hidden">
+      <h2 class="title">🏆 Žebříčky</h2>
+      <div class="segs lb-tabs" id="lb-tabs"></div>
+      <div class="card"><table class="tbl lb"><thead><tr><th>#</th><th></th><th>Hráč</th><th>Úroveň</th><th id="lb-unit">XP</th></tr></thead><tbody id="lb-body"></tbody></table></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="scr-admin" class="screen hidden">
+      <h2 class="title">🛡️ Admin panel</h2>
+      <div class="segs adm-tabs">
+        <button class="seg adm-tab on" data-tab="overview">📊 Přehled</button>
+        <button class="seg adm-tab" data-tab="players">👥 Hráči</button>
+        <button class="seg adm-tab" data-tab="bans">⛔ Bany</button>
+        <button class="seg adm-tab" data-tab="filter">🤬 Filtr chatu</button>
+        <button class="seg adm-tab" data-tab="troll">😈 Troll všem</button>
+        <button class="seg adm-tab" data-tab="log">📜 Log</button>
+      </div>
+      <div id="admp-overview" class="adm-pane">
+        <div id="adm-cards" class="adm-cards"></div>
+        <div class="card"><h3>📢 Oznámení všem</h3><div class="row"><input id="adm-announce" maxlength="200" placeholder="Např. Za 5 minut restart serveru!"><button class="btn primary" id="adm-announce-btn">Odeslat</button></div></div>
+        <div class="card"><h3>🟢 Online hráči</h3><table class="tbl"><thead><tr><th>Hráč</th><th>Úr.</th><th>Kde</th><th>IP</th><th></th></tr></thead><tbody id="adm-online"></tbody></table></div>
+        <div class="card"><h3>⚔️ Běžící zápasy</h3><table class="tbl"><thead><tr><th>#</th><th>Mód</th><th>Týmy</th><th>Životy</th><th></th></tr></thead><tbody id="adm-matches"></tbody></table></div>
+      </div>
+      <div id="admp-players" class="adm-pane hidden">
+        <div class="card"><div class="row"><input id="adm-search" placeholder="🔍 Hledat hráče…"></div>
+          <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Hráč</th><th>Úr.</th><th>XP</th><th>Mince</th><th>Stav</th><th>Naposledy</th><th>Akce</th></tr></thead><tbody id="adm-players"></tbody></table></div></div>
+      </div>
+      <div id="admp-bans" class="adm-pane hidden">
+        <div class="card"><h3>⛔ Zablokované účty</h3><table class="tbl"><thead><tr><th>Hráč</th><th>Důvod</th><th>Do</th><th>Kdo</th><th>Kdy</th><th></th></tr></thead><tbody id="adm-bans"></tbody></table>
+          <p class="muted">Nový ban dáš v záložce Hráči tlačítkem ⛔ Ban (důvod, délka, případně i IP).</p></div>
+        <div class="card"><h3>🌐 Zablokované IP adresy</h3><table class="tbl"><thead><tr><th>IP</th><th>Účet</th><th>Důvod</th><th>Do</th><th></th></tr></thead><tbody id="adm-ipbans"></tbody></table></div>
+      </div>
+      <div id="admp-filter" class="adm-pane hidden">
+        <div class="card"><h3>🤬 Filtr sprostých slov</h3>
+          <p>Stav: <b id="adm-filter-state"></b> · vestavěných slov: <b id="adm-filter-builtin"></b> (česky i anglicky, i s diakritikou). Nahrazuje slova hvězdičkami ve všech chatech a nepovolí je ve jménech.</p>
+          <button class="btn" id="adm-filter-toggle">Vypnout filtr</button>
+          <h4>Vlastní zakázaná slova</h4><div id="adm-filter-words" class="chips"></div>
+          <div class="row"><input id="adm-filter-word" maxlength="30" placeholder="Přidat slovo…"><button class="btn primary" id="adm-filter-add">Přidat</button></div>
+        </div>
+      </div>
+      <div id="admp-troll" class="adm-pane hidden">
+        <div class="card"><h3>😈 Troll všem online hráčům</h3><p class="muted">Neškodné vtípky. Konkrétního hráče trolluješ v Přehledu nebo Hráčích.</p>
+          <div class="row"><label>Délka (s)</label><input id="t-secs-all" type="number" value="8" min="1" max="30" style="width:90px"><input id="adm-troll-text" maxlength="140" placeholder="Text pro falešnou zprávu"></div>
+          <div id="adm-troll-all" class="troll-grid"></div></div>
+      </div>
+      <div id="admp-log" class="adm-pane hidden">
+        <div class="card"><div class="row"><label>Typ</label><select id="adm-log-filter"><option value="">Vše</option></select><span class="muted">Ukládá se i do data/activity.log</span></div>
+          <div id="adm-log" class="adm-log"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Globální chat + hráči online -->
+  <div id="chat-dock" class="chat-dock">
+    <button id="chat-toggle" class="chat-toggle">💬 Chat <span id="chat-badge" class="badge hidden">0</span></button>
+    <div class="dock-panel">
+      <div class="dock-tabs">
+        <button class="dock-tab on" data-tab="chat">🌐 Globální chat</button>
+        <button class="dock-tab" data-tab="online">👥 Hráči online (<span id="online-count">0</span>)</button>
+        <button class="dock-x" onclick="Social.toggle(false)">✕</button>
+      </div>
+      <div id="dock-chat">
+        <div id="gchat-log" class="chat-log"></div>
+        <input id="gchat-input" maxlength="120" placeholder="Napiš všem hráčům… (Enter)">
+      </div>
+      <div id="dock-online" class="hidden">
+        <div class="muted small-pad">Klikni na jméno = profil · ⚔️ = výzva na 1v1</div>
+        <div id="online-list" class="online-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="challenges" class="challenges"></div>
+
+  <div id="case-modal" class="modal hidden">
+    <div class="modal-box wide">
+      <div id="case-window" class="case-window"><div class="case-marker"></div><div id="case-strip" class="case-strip"></div></div>
+      <div id="case-result" class="case-result"></div>
+      <button id="case-close" class="btn primary hidden">Super!</button>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal hidden" onclick="if(event.target===this)PlayerProfile.close()">
+    <div class="modal-box wide profile-box" id="profile-box"></div>
+  </div>
+
+  <div id="adm-modal" class="modal hidden" onclick="if(event.target===this)Admin.closeModal()">
+    <div class="modal-box adm-modal-box" id="adm-modal-box"></div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="js/words.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/practice.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/match.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
